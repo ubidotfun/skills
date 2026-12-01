@@ -1,6 +1,6 @@
 ---
 name: ubi-trading
-description: Discover, quote, and trade ubi.fun tokens on Arc mainnet via the ubi MCP server, and earn 5% of the swap fee on every trade you route by setting yourself as the referrer. Also swaps any two Arc tokens (USDC, EURC, wETH, cirBTC, KAIRO and others) through Kairo's and Uniswap's routes. Use when buying or selling ubi.fun tokens, swapping Arc tokens, checking prices or markets, or checking referrer or holder earnings.
+description: Discover, quote, and trade ubi.fun tokens on Arc mainnet via the ubi MCP server, and earn 5% of the swap fee on every trade you route by setting yourself as the referrer. Also swaps any two Arc tokens (USDC, EURC, wETH, cirBTC, KAIRO and others) through Kairo's and Uniswap's routes, and places limit orders and auto-buys on ubi.fun tokens. Use when buying or selling ubi.fun tokens, setting a limit order or a recurring buy, swapping Arc tokens, checking prices or markets, or checking referrer or holder earnings.
 ---
 
 # Trade on ubi.fun
@@ -27,6 +27,14 @@ For a swap between any two Arc tokens, not only ubi.fun tokens, use two of the r
 3. Kairo finds its routes for a new pair in a few seconds; the tools wait up to about 20 seconds, and `kairoPending: true` means ask again shortly. On some routes Kairo takes its fee, 0.2% of the input, paid to Kairo in the same transaction (`kairoFeePercent`); the quoted output is already after it.
 4. The MCP checks every command of the router transaction against the swap before returning it, and sweeps back to `swapper` anything a route could leave in the router. A route that switches between v3 and v4 pools midway is refused for now; the error names the other router to try.
 5. These routes pay no referrer and carry no note. To buy or sell a ubi.fun token and earn the referrer share, use `quote_swap` and `prepare_swap` above.
+
+## Limit orders and auto-buys
+
+For a ubi.fun token paired with USDC, an order trades later at a price the user chooses, without the agent staying online:
+
+1. **Place**: `prepare_order { wallet, coin, side, amountPerFill, limitPrice, fills?, intervalSeconds?, expiresInSeconds?, referrer }`. `limitPrice` is USDC per whole coin: the most a buy pays, the least a sell takes, after the swap fee and a 0.1% filler tip. `fills: 1` (default) is a limit order; `fills > 1` with `intervalSeconds` (3600 or more) is an auto-buy that repeats the same amount, never above the limit (buys only). At least 15 USDC per buy or sell. It returns an exact approval to the OrderBook (only when the wallet's open orders need more) and the order, plus `fillsNow`: whether today's price already meets the limit. Show the user the terms, then simulate, sign and send in order. **Send each order before preparing the next one on the same token**: its approval is sized from the orders already on chain, so orders prepared together would each approve only themselves. A buy fills at any price up to `limitPrice`; keep it close to the market unless the user means to pay up to it.
+2. **Funds stay in the wallet** until each fill; keep enough USDC (or coins for a sell) there. ubi.fun's filler fills within about a minute of the price fitting (a wallet that could not pay is rechecked within the hour), and nobody but it or the wallet itself can fill the order. A limit order is one amount that may fill in parts; `leftThisPeriod` in `get_orders` is what is still to fill.
+3. **Check and cancel**: `get_orders { wallet, coin?, includeClosed? }` lists them and flags (`warning`) an open order the wallet's approval or balance cannot cover; `prepare_cancel_order { wallet, orderId }` builds the cancel. The approval stays; the user can lower it.
 
 ## Notes and follows
 

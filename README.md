@@ -15,7 +15,7 @@ Then prompt the agent plainly, e.g. "Use ubi: buy $25 of the top new token and s
 | Skill | What it covers |
 | --- | --- |
 | `ubi` | Chain facts, MCP connection, trust model, fees, routing; agent identity (ERC-8004) in Arc's agent registry |
-| `ubi-trading` | Discover, quote, swap, referrer earnings, holder income, dividends and creator earnings; swaps between any Arc tokens through Kairo and Uniswap |
+| `ubi-trading` | Discover, quote, swap, limit orders and auto-buys, referrer earnings, holder income, dividends and creator earnings; swaps between any Arc tokens through Kairo and Uniswap |
 | `ubi-launch` | Metadata upload and one-transaction launches with a creator vault |
 | `ubi-circle` | Send the prepared steps from a Circle Agent Wallet on Arc, so the agent trades, launches and claims itself; pay for x402 services in Circle's Agent Marketplace from its Gateway balance |
 
